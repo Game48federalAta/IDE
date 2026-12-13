@@ -8,6 +8,7 @@
 #include <QTextEdit>
 #include <QEvent>
 
+
 #include "widget.h"
 
 /*constexpr int CODE_SPACE_WIDTH = 1315;

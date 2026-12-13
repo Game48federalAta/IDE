@@ -4,6 +4,11 @@
 #include <QMenuBar>
 #include <fstream>
 #include <QFile>
+#include <QFileDialog>
+#include <QStringList>
+#include <QColor>
+#include <QByteArray>
+#include <QProcess>
 #include <cstdlib>
 
 
@@ -36,16 +41,29 @@ Widget::Widget(QWidget *parent)
     run->addAction(save);
     run->addAction(r);
 
+    QAction *open = new QAction();
+    open->setText("Open File");
+    connect(open,SIGNAL(triggered()),this,SLOT(open_file()));
+
     QMenu *file=new QMenu(this);
     file->setTitle("&File");
+    file->addAction(open);
 
     QMenu *debug=new QMenu(this);
     debug->setTitle("&Debug");
+
+    QColor *color=new QColor(255,255,0);
+
+    terminal=new QTextEdit(this);
+    terminal->setTextBackgroundColor(*color);
+    terminal->setGeometry(100,800,800,200);
+    setFocus();
     
     menuBar->addMenu(debug);    
     menuBar->addMenu(run);
     menuBar->addMenu(file);
 
+    terminal->show();
     menuBar->show();
     edit->show();
 
@@ -57,13 +75,41 @@ Widget::~Widget()
 
 void Widget::run_file()
 {
-    system("g++ -o output1 outputany.cc");
-    system("./output1");
-
+    QProcess cpp;
+    cpp.execute("g++ -o output1 outputa.cc",QStringList()<< "./output1");
+    if (!cpp.waitForFinished()){
+        QString res=cpp.readAll();
+        terminal->setPlainText(res);
+    }
+    //system("g++ -o output1 outputany.cc");
+    //system("./output1");
+    
 }
+
+
+void Widget::open_file()
+{
+    QFileDialog *dialog=new QFileDialog;
+    QStringList selected_file;
+
+    if(dialog->exec()){
+        selected_file=dialog->selectedFiles();
+    }
+    QFile file(selected_file.at(0));
+
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return;
+    QTextStream in(&file);
+   
+    QString source = in.readAll();
+    
+    edit->setPlainText(source);
+    
+}
+
 void Widget::save_file(){
     auto source = edit->toPlainText();
-    QString filename="outputany.cc";
+    QString filename="outputa.cc";
     QFile file;
     file.setFileName(filename);    
 

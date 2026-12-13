@@ -11,6 +11,7 @@ class Widget : public QWidget
 {
     Q_OBJECT
     QTextEdit *edit;
+    QTextEdit *terminal;
 
 public:
     Widget(QWidget* parent=nullptr) ;   
@@ -19,6 +20,7 @@ public:
 private slots:
     void run_file();
     void save_file();
+    void open_file();
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
