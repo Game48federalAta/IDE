@@ -11,10 +11,11 @@
 #include <QObject>
 #include <QProcess>
 #include <cstdlib>
-#include <QMessageBox>
+#include <QTreeView>
+#include <QFileSystemModel>
 
-constexpr int CODE_SPACE_WIDTH = 1315;
-constexpr int CODE_SPACE_HEIGHT = 1100;
+constexpr int CODE_SPACE_WIDTH = 1320;
+constexpr int CODE_SPACE_HEIGHT = 720;
 
 Widget::Widget(QWidget *parent)
     :QWidget(parent)
@@ -53,10 +54,17 @@ Widget::Widget(QWidget *parent)
     QMenu *debug=new QMenu(this);
     debug->setTitle("&Debug");
 
-    QColor *color=new QColor(255,255,0);
 
     terminal=new QTextEdit(this);
-    terminal->setGeometry(50,200,300,200);
+    terminal->setGeometry(0,720,1920,300);
+
+    QFileSystemModel *model = new QFileSystemModel();   
+    model->setRootPath(QDir::currentPath());
+
+    QTreeView *tree = new QTreeView(this);
+    tree->setModel(model);
+    tree->setGeometry(0,40,500,500);
+    tree->show();
 
     
     menuBar->addMenu(debug);    
