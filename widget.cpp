@@ -8,9 +8,10 @@
 #include <QStringList>
 #include <QColor>
 #include <QByteArray>
+#include <QObject>
 #include <QProcess>
 #include <cstdlib>
-
+#include <QMessageBox>
 
 constexpr int CODE_SPACE_WIDTH = 1315;
 constexpr int CODE_SPACE_HEIGHT = 1100;
@@ -19,10 +20,10 @@ Widget::Widget(QWidget *parent)
     :QWidget(parent)
 {
     setWindowTitle("IDE");
-    showMaximized();
     edit=new QTextEdit(this);
-
+    
     edit->setGeometry(600,0,CODE_SPACE_WIDTH,CODE_SPACE_HEIGHT);
+    showMaximized();
     setFocus();
     QMenuBar *menuBar = new QMenuBar(this);
     
@@ -55,9 +56,8 @@ Widget::Widget(QWidget *parent)
     QColor *color=new QColor(255,255,0);
 
     terminal=new QTextEdit(this);
-    terminal->setTextBackgroundColor(*color);
-    terminal->setGeometry(100,800,800,200);
-    setFocus();
+    terminal->setGeometry(50,200,300,200);
+
     
     menuBar->addMenu(debug);    
     menuBar->addMenu(run);
@@ -75,17 +75,35 @@ Widget::~Widget()
 
 void Widget::run_file()
 {
-    QProcess cpp;
-    cpp.execute("g++ -o output1 outputa.cc",QStringList()<< "./output1");
-    if (!cpp.waitForFinished()){
-        QString res=cpp.readAll();
-        terminal->setPlainText(res);
-    }
+
+    QStringList arguments;
+    arguments << "-o" << "output1"<< "outputany.cc";
+
+
+    QProcess *first=new QProcess(this);
+    
+    
+    first->setProcessChannelMode(QProcess::MergedChannels);
+    first->setProgram("g++");
+    first->start("g++",arguments);
+
+
+    run = new QProcess(this);
+    
+    run->setProcessChannelMode(QProcess::MergedChannels );
+    connect(run,&QProcess::readyRead,this,&Widget::show_out);
+    run->start("./output1");
+
+
     //system("g++ -o output1 outputany.cc");
     //system("./output1");
     
 }
 
+
+void Widget::show_out(){
+    terminal->setText(run->readAll().data());
+}
 
 void Widget::open_file()
 {
@@ -109,7 +127,7 @@ void Widget::open_file()
 
 void Widget::save_file(){
     auto source = edit->toPlainText();
-    QString filename="outputa.cc";
+    QString filename="outputany.cc";
     QFile file;
     file.setFileName(filename);    
 

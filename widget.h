@@ -6,12 +6,15 @@
 #include <QKeyEvent>
 #include <QTextEdit>
 #include <QDebug>
+#include <QProcess>
+
 
 class Widget : public QWidget
 {
     Q_OBJECT
     QTextEdit *edit;
     QTextEdit *terminal;
+    QProcess *run;
 
 public:
     Widget(QWidget* parent=nullptr) ;   
@@ -21,6 +24,7 @@ private slots:
     void run_file();
     void save_file();
     void open_file();
+    void show_out();
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
