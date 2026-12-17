@@ -6,12 +6,13 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QStringList>
+#include <QPalette>
 #include <QColor>
-#include <QByteArray>
 #include <QObject>
 #include <QProcess>
 #include <cstdlib>
 #include <QTreeView>
+#include <QSplitter>
 #include <QFileSystemModel>
 
 constexpr int CODE_SPACE_WIDTH = 1320;
@@ -25,6 +26,7 @@ Widget::Widget(QWidget *parent)
     
     edit->setGeometry(600,0,CODE_SPACE_WIDTH,CODE_SPACE_HEIGHT);
     showMaximized();
+
     setFocus();
     QMenuBar *menuBar = new QMenuBar(this);
     
@@ -55,15 +57,21 @@ Widget::Widget(QWidget *parent)
     debug->setTitle("&Debug");
 
 
+
+    QColor*terminal_color=new QColor(255,0,255);
     terminal=new QTextEdit(this);
-    terminal->setGeometry(0,720,1920,300);
+
+    terminal->setGeometry(600,730,1340,300);    
+    terminal->setAutoFillBackground(true);
+    
 
     QFileSystemModel *model = new QFileSystemModel();   
     model->setRootPath(QDir::currentPath());
 
     QTreeView *tree = new QTreeView(this);
     tree->setModel(model);
-    tree->setGeometry(0,40,500,500);
+    tree->setGeometry(0,40,580,960);
+    tree->setHeaderHidden(true);
     tree->show();
 
     
