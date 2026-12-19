@@ -25,6 +25,7 @@ private slots:
     void save_file();
     void open_file();
     void show_out();    
+    void hide_terminal();
 
 private:
     void keyPressEvent(QKeyEvent *event) override;

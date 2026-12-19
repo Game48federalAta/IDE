@@ -13,10 +13,13 @@
 #include <cstdlib>
 #include <QTreeView>
 #include <QSplitter>
+#include <QShortcut>
 #include <QFileSystemModel>
 
 constexpr int CODE_SPACE_WIDTH = 1320;
 constexpr int CODE_SPACE_HEIGHT = 720;
+
+bool clocked=false;
 
 Widget::Widget(QWidget *parent)
     :QWidget(parent)
@@ -36,10 +39,17 @@ Widget::Widget(QWidget *parent)
     
     QAction *r = new QAction();
     r->setText("Run File");
+    r->setShortcut(Qt::CTRL | Qt::Key_Q);
+
+
+    
     connect(r,SIGNAL(triggered()),this,SLOT(run_file()));
 
     QAction *save = new QAction();
     save->setText("Save File");
+    save->setShortcut(Qt::CTRL | Qt::Key_S);
+
+
     connect(save,SIGNAL(triggered()),this,SLOT(save_file()));
 
     run->addAction(save);
@@ -47,6 +57,13 @@ Widget::Widget(QWidget *parent)
 
     QAction *open = new QAction();
     open->setText("Open File");
+    open->setShortcut(Qt::CTRL | Qt::Key_O);
+
+    QAction *close_terminal= new QAction;
+    close_terminal->setShortcut(Qt::CTRL | Qt::Key_N);
+    connect(close_terminal,SIGNAL(triggered()),this,SLOT(hide_terminal()));
+
+
     connect(open,SIGNAL(triggered()),this,SLOT(open_file()));
 
     QMenu *file=new QMenu(this);
@@ -74,7 +91,8 @@ Widget::Widget(QWidget *parent)
     tree->setHeaderHidden(true);
     tree->show();
 
-    
+
+    this->addAction(close_terminal);
     menuBar->addMenu(debug);    
     menuBar->addMenu(run);
     menuBar->addMenu(file);
@@ -87,6 +105,17 @@ Widget::Widget(QWidget *parent)
 Widget::~Widget()
 {
 
+}
+
+void Widget::hide_terminal()
+{
+    if(clocked == true){
+        terminal->show();
+        clocked=false;
+    }else{
+        terminal->hide();
+        clocked=true;
+    }
 }
 
 void Widget::run_file()
