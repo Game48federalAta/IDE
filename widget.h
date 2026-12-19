@@ -7,6 +7,7 @@
 #include <QTextEdit>
 #include <QDebug>
 #include <QProcess>
+#include <QTreeView>
 
 
 class Widget : public QWidget
@@ -15,6 +16,7 @@ class Widget : public QWidget
     QTextEdit *edit;
     QTextEdit *terminal;
     QProcess *run;
+    QTreeView *tree;
 
 public:
     Widget(QWidget* parent=nullptr) ;   
@@ -26,6 +28,8 @@ private slots:
     void open_file();
     void show_out();    
     void hide_terminal();
+    void get_stdin();
+    void hide_tree();
 
 private:
     void keyPressEvent(QKeyEvent *event) override;

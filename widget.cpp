@@ -2,6 +2,7 @@
 #include <QTextEdit>
 #include <QMenu>
 #include <QMenuBar>
+#include <QTextStream>
 #include <fstream>
 #include <QFile>
 #include <QFileDialog>
@@ -15,11 +16,16 @@
 #include <QSplitter>
 #include <QShortcut>
 #include <QFileSystemModel>
+#include <stdlib.h>
+#include <stdio.h>
+#include <QByteArray>
+#include <unistd.h>
 
 constexpr int CODE_SPACE_WIDTH = 1320;
 constexpr int CODE_SPACE_HEIGHT = 720;
 
 bool clocked=false;
+bool view_tree=true;
 
 Widget::Widget(QWidget *parent)
     :QWidget(parent)
@@ -64,6 +70,17 @@ Widget::Widget(QWidget *parent)
     connect(close_terminal,SIGNAL(triggered()),this,SLOT(hide_terminal()));
 
 
+    QAction *close_tree= new QAction;
+    close_tree->setShortcut(Qt::CTRL | Qt::Key_B);
+    connect(close_tree,SIGNAL(triggered()),this,SLOT(hide_tree()));
+
+    QAction *enter=new QAction;
+    enter->setShortcut(Qt::CTRL | Qt::Key_F);
+    connect(enter,SIGNAL(triggered()),this,SLOT(get_stdin()));
+    this->addAction(enter);
+
+
+
     connect(open,SIGNAL(triggered()),this,SLOT(open_file()));
 
     QMenu *file=new QMenu(this);
@@ -75,7 +92,6 @@ Widget::Widget(QWidget *parent)
 
 
 
-    QColor*terminal_color=new QColor(255,0,255);
     terminal=new QTextEdit(this);
 
     terminal->setGeometry(600,730,1340,300);    
@@ -85,7 +101,7 @@ Widget::Widget(QWidget *parent)
     QFileSystemModel *model = new QFileSystemModel();   
     model->setRootPath(QDir::currentPath());
 
-    QTreeView *tree = new QTreeView(this);
+    tree = new QTreeView(this);
     tree->setModel(model);
     tree->setGeometry(0,40,580,960);
     tree->setHeaderHidden(true);
@@ -97,6 +113,7 @@ Widget::Widget(QWidget *parent)
     menuBar->addMenu(run);
     menuBar->addMenu(file);
 
+    this->addAction(close_tree);    
     terminal->show();
     menuBar->show();
     edit->show();
@@ -107,14 +124,61 @@ Widget::~Widget()
 
 }
 
+void Widget::get_stdin()
+{
+    //run->waitForReadyRead();
+    //QString output(terminal->toPlainText());
+    //const char* msg = output.toStdString().c_str();
+
+    // Write the data
+    //run->write(myChar,sizeof(myChar));
+    //run->waitForBytesWritten();
+    //run->closeWriteChannel();
+
+    // Wait for finished
+    //run->waitForFinished();
+
+
+    //write(STDIN_FILENO,(void*)msg,sizeof(msg));
+    //read(STDIN_FILENO,(void*)msg,sizeof(msg));
+
+    QString stdin(terminal->toPlainText());
+    const char* data = stdin.toStdString().c_str();
+    run->write(data,sizeof(data));
+    run->waitForBytesWritten();
+    run->closeWriteChannel();
+
+    terminal->setText(run->readAllStandardOutput());
+
+}
+
 void Widget::hide_terminal()
 {
     if(clocked == true){
         terminal->show();
+        edit->setGeometry(600,0,CODE_SPACE_WIDTH ,CODE_SPACE_HEIGHT);
         clocked=false;
     }else{
         terminal->hide();
+        edit->setGeometry(600,0,CODE_SPACE_WIDTH ,CODE_SPACE_HEIGHT  + 300);
+
         clocked=true;
+    }
+}
+
+
+void Widget::hide_tree()
+{
+    if(view_tree == true){
+        tree->hide();
+        edit->setGeometry(0,0,CODE_SPACE_WIDTH +580 ,CODE_SPACE_HEIGHT);
+        terminal->setGeometry(0,730,1340+580,300);
+        view_tree=false;
+    }else{
+        tree->show();
+        edit->setGeometry(600,0,CODE_SPACE_WIDTH ,CODE_SPACE_HEIGHT);
+        terminal->setGeometry(600,730,1340,300);
+        view_tree=true;
     }
 }
 
