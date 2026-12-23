@@ -8,15 +8,17 @@
 #include <QDebug>
 #include <QProcess>
 #include <QTreeView>
+#include <QStringDecoder>
 
 
 class Widget : public QWidget
 {
     Q_OBJECT
-    QTextEdit *edit;
-    QTextEdit *terminal;
-    QProcess *run;
-    QTreeView *tree;
+    QTextEdit *edit=nullptr;
+    QTextEdit *terminal=nullptr;
+    QProcess *run=nullptr;
+    QTreeView *tree=nullptr;
+
 
 public:
     Widget(QWidget* parent=nullptr) ;   
@@ -26,8 +28,10 @@ private slots:
     void run_file();
     void save_file();
     void open_file();
+    void set_font_size();
     void show_out();    
     void hide_terminal();
+    void set_text_size();
     void get_stdin();
     void hide_tree();
 

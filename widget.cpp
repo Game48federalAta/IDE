@@ -11,6 +11,7 @@
 #include <QColor>
 #include <QObject>
 #include <QProcess>
+ #include <QLatin1String> 
 #include <cstdlib>
 #include <QTreeView>
 #include <QSplitter>
@@ -18,7 +19,9 @@
 #include <QFileSystemModel>
 #include <stdlib.h>
 #include <stdio.h>
+#include <QFont>
 #include <QByteArray>
+#include <QTextCodec>
 #include <unistd.h>
 
 constexpr int CODE_SPACE_WIDTH = 1320;
@@ -26,6 +29,8 @@ constexpr int CODE_SPACE_HEIGHT = 720;
 
 bool clocked=false;
 bool view_tree=true;
+
+int range=20;
 
 Widget::Widget(QWidget *parent)
     :QWidget(parent)
@@ -81,6 +86,14 @@ Widget::Widget(QWidget *parent)
 
 
 
+    QAction* text = new QAction;
+    text->setShortcut(Qt::CTRL | Qt::Key_W);
+    
+    QAction* size = new QAction;
+    size->setShortcut(Qt::CTRL | Qt::Key_M);
+
+    connect(text,SIGNAL(triggered()),this, SLOT(set_text_size()));
+    connect(size,SIGNAL(triggered()),this, SLOT(set_font_size()));
     connect(open,SIGNAL(triggered()),this,SLOT(open_file()));
 
     QMenu *file=new QMenu(this);
@@ -107,8 +120,9 @@ Widget::Widget(QWidget *parent)
     tree->setHeaderHidden(true);
     tree->show();
 
-
+    this->addAction(text);
     this->addAction(close_terminal);
+    this->addAction(size);
     menuBar->addMenu(debug);    
     menuBar->addMenu(run);
     menuBar->addMenu(file);
@@ -122,6 +136,18 @@ Widget::Widget(QWidget *parent)
 Widget::~Widget()
 {
 
+}
+
+void Widget::set_text_size()
+{
+    QFont font = this->edit->font(); font. setPointSize(range+1); this->edit->setFont(font);
+    range+=1;
+}
+
+void Widget::set_font_size()
+{
+    QFont font = this->edit->font(); font. setPointSize(range-1); this->edit->setFont(font);
+    range-=1;
 }
 
 void Widget::get_stdin()
@@ -147,7 +173,7 @@ void Widget::get_stdin()
     run->write(data,sizeof(data));
     run->waitForBytesWritten();
     run->closeWriteChannel();
-
+    run->readChannel();
     terminal->setText(run->readAllStandardOutput());
 
 }
