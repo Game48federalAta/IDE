@@ -111,6 +111,13 @@ Widget::Widget(QWidget *parent)
     terminal->setAutoFillBackground(true);
     
 
+
+    QAction *open_dir=new QAction;
+    open_dir->setShortcut(Qt::CTRL |Qt::Key_T);
+
+
+    connect(open_dir,SIGNAL(triggered()),this,SLOT(open_dir()));
+
     QFileSystemModel *model = new QFileSystemModel();   
     model->setRootPath(QDir::currentPath());
 
@@ -126,6 +133,8 @@ Widget::Widget(QWidget *parent)
     menuBar->addMenu(debug);    
     menuBar->addMenu(run);
     menuBar->addMenu(file);
+
+    this->addAction(open_dir);
 
     this->addAction(close_tree);    
     terminal->show();
@@ -257,6 +266,33 @@ void Widget::open_file()
     QString source = in.readAll();
     
     edit->setPlainText(source);
+    
+}
+
+void Widget::open_dir()
+{
+    /*QString dir = QFileDialog::getExistingDirectory(this, tr("Open Directory"),
+                                                "/home",
+                                                QFileDialog::ShowDirsOnly
+                                                | QFileDialog::DontResolveSymlinks);
+
+*/
+    QFileSystemModel *model = new QFileSystemModel(this);   
+
+    QFileDialog *dir=new QFileDialog;
+    dir->setFileMode(QFileDialog::Directory);
+    dir->setOption(QFileDialog::ShowDirsOnly, false);
+
+    QStringList selected_file;
+
+    if(dir->exec()){
+        selected_file=dir->selectedFiles();
+    }
+    model->setRootPath(selected_file.at(0));
+    qDebug()<<selected_file.at(0);
+    tree->setModel(model);
+    tree->setRootIndex(model->index(selected_file.at(0)));
+
     
 }
 

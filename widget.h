@@ -29,6 +29,7 @@ private slots:
     void save_file();
     void open_file();
     void set_font_size();
+    void open_dir();
     void show_out();    
     void hide_terminal();
     void set_text_size();
