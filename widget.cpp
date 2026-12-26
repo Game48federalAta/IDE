@@ -32,6 +32,8 @@ bool view_tree=true;
 
 int range=20;
 
+
+
 Widget::Widget(QWidget *parent)
     :QWidget(parent)
 {
@@ -118,7 +120,7 @@ Widget::Widget(QWidget *parent)
 
     connect(open_dir,SIGNAL(triggered()),this,SLOT(open_dir()));
 
-    QFileSystemModel *model = new QFileSystemModel();   
+    model = new QFileSystemModel();   
     model->setRootPath(QDir::currentPath());
 
     tree = new QTreeView(this);
@@ -126,6 +128,8 @@ Widget::Widget(QWidget *parent)
     tree->setGeometry(0,40,580,960);
     tree->setHeaderHidden(true);
     tree->show();
+
+    connect(tree,SIGNAL(clicked(QModelIndex)),this,SLOT(show_tree(QModelIndex)));
 
     this->addAction(text);
     this->addAction(close_terminal);
@@ -144,6 +148,22 @@ Widget::Widget(QWidget *parent)
 }
 Widget::~Widget()
 {
+
+}
+
+void Widget::show_tree(const QModelIndex &index)
+{   
+    QString path = model->filePath(index);
+   
+    QFile file(path);
+
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return;
+    QTextStream in(&file);
+   
+    QString source = in.readAll();
+    
+    edit->setPlainText(source);
 
 }
 

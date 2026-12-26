@@ -8,7 +8,9 @@
 #include <QDebug>
 #include <QProcess>
 #include <QTreeView>
+#include <QFileSystemModel>
 #include <QStringDecoder>
+#include <QModelIndex>
 
 
 class Widget : public QWidget
@@ -17,6 +19,7 @@ class Widget : public QWidget
     QTextEdit *edit=nullptr;
     QTextEdit *terminal=nullptr;
     QProcess *run=nullptr;
+    QFileSystemModel *model=nullptr;
     QTreeView *tree=nullptr;
 
 
@@ -30,6 +33,7 @@ private slots:
     void open_file();
     void set_font_size();
     void open_dir();
+    void show_tree(const QModelIndex &index);       
     void show_out();    
     void hide_terminal();
     void set_text_size();
