@@ -35,6 +35,7 @@ private slots:
     void open_dir();
     void show_tree(const QModelIndex &index);       
     void show_out();    
+    void find_language(const QString &source);
     void hide_terminal();
     void set_text_size();
     void get_stdin();

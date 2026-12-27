@@ -32,7 +32,8 @@ bool view_tree=true;
 
 int range=20;
 
-
+QString file_path=nullptr;
+QString language =nullptr;
 
 Widget::Widget(QWidget *parent)
     :QWidget(parent)
@@ -151,11 +152,22 @@ Widget::~Widget()
 
 }
 
+void Widget::find_language(const QString &source)
+{
+    if(source.endsWith(".cpp") ||source.endsWith(".cc") )
+    {
+        language="cpp";
+    }else if(source.endsWith(".py")){
+        language ="python";
+    }
+}
+
 void Widget::show_tree(const QModelIndex &index)
 {   
     QString path = model->filePath(index);
-   
+    file_path = path;
     QFile file(path);
+    find_language(path);
 
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
         return;
@@ -240,25 +252,48 @@ void Widget::hide_tree()
 void Widget::run_file()
 {
 
-    QStringList arguments;
-    arguments << "-o" << "output1"<< "outputany.cc";
-
-
-    QProcess *first=new QProcess(this);
+    if(language == "cpp")
+    {
+        qDebug()<<"language cpp";
     
+
+        QStringList arguments;
+        arguments << "-o" << "output1"<< file_path;
+
+
+        QProcess *first=new QProcess(this);
+        
+        
+        first->setProcessChannelMode(QProcess::MergedChannels);
+        first->setProgram("g++");
+        first->start("g++",arguments);
+
+
+        run = new QProcess(this);
+        
+        run->setProcessChannelMode(QProcess::MergedChannels );
+        connect(run,&QProcess::readyRead,this,&Widget::show_out);
+        run->start("./output1");
+
+    }else if(language =="python")
+    {
+       qDebug()<<"language python";
     
-    first->setProcessChannelMode(QProcess::MergedChannels);
-    first->setProgram("g++");
-    first->start("g++",arguments);
+
+        QStringList arguments;
+        arguments <<" -u " << file_path;
 
 
-    run = new QProcess(this);
-    
-    run->setProcessChannelMode(QProcess::MergedChannels );
-    connect(run,&QProcess::readyRead,this,&Widget::show_out);
-    run->start("./output1");
+        QProcess *first=new QProcess(this);
+        
+        
+        first->setProcessChannelMode(QProcess::MergedChannels);
+        first->setProgram("python3");
+        first->start("python3",arguments);
 
 
+        terminal->setText(first->readAll());
+    }
     //system("g++ -o output1 outputany.cc");
     //system("./output1");
     
@@ -278,6 +313,8 @@ void Widget::open_file()
         selected_file=dialog->selectedFiles();
     }
     QFile file(selected_file.at(0));
+    file_path=selected_file.at(0);
+    find_language(selected_file.at(0));
 
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
         return;
@@ -318,7 +355,8 @@ void Widget::open_dir()
 
 void Widget::save_file(){
     auto source = edit->toPlainText();
-    QString filename="outputany.cc";
+    QFile path(file_path);
+    QString filename=path.fileName();
     QFile file;
     file.setFileName(filename);    
 
