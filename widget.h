@@ -21,6 +21,7 @@ class Widget : public QWidget
     QProcess *run=nullptr;
     QFileSystemModel *model=nullptr;
     QTreeView *tree=nullptr;
+    QProcess *a=nullptr;
 
 
 public:
@@ -37,6 +38,7 @@ private slots:
     void show_out();    
     void find_language(const QString &source);
     void hide_terminal();
+    void show_();
     void set_text_size();
     void get_stdin();
     void hide_tree();

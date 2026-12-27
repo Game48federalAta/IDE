@@ -281,24 +281,26 @@ void Widget::run_file()
     
 
         QStringList arguments;
-        arguments <<" -u " << file_path;
+        arguments  << file_path;
+        qDebug()<<file_path;
 
-
-        QProcess *first=new QProcess(this);
+        a=new QProcess(this);
         
         
-        first->setProcessChannelMode(QProcess::MergedChannels);
-        first->setProgram("python3");
-        first->start("python3",arguments);
-
-
-        terminal->setText(first->readAll());
+        a->setProcessChannelMode(QProcess::MergedChannels);
+        connect(a,&QProcess::readyRead,this,&Widget::show_);
+        a->start("python",arguments);
+        qDebug()<<a->readAll().data();
+        terminal->setText(a->readAllStandardOutput());
     }
     //system("g++ -o output1 outputany.cc");
     //system("./output1");
     
 }
-
+void Widget::show_ ()
+{
+    terminal->setText(a->readAll().data());
+}
 
 void Widget::show_out(){
     terminal->setText(run->readAll().data());
