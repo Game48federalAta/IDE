@@ -160,6 +160,9 @@ void Widget::find_language(const QString &source)
     }else if(source.endsWith(".py")){
         language ="python";
     }
+    else if(source.endsWith(".c")){
+        language ="c";
+    }
 }
 
 void Widget::show_tree(const QModelIndex &index)
@@ -292,6 +295,29 @@ void Widget::run_file()
         a->start("python",arguments);
         qDebug()<<a->readAll().data();
         terminal->setText(a->readAllStandardOutput());
+    }
+    else if(language =="c")
+    {
+        qDebug()<<"language c";
+    
+
+        QStringList arguments;
+        arguments << "-o" << "output1"<< file_path;
+
+
+        QProcess *first=new QProcess(this);
+        
+        
+        first->setProcessChannelMode(QProcess::MergedChannels);
+        first->setProgram("gcc");
+        first->start("gcc",arguments);
+
+
+        run = new QProcess(this);
+        
+        run->setProcessChannelMode(QProcess::MergedChannels );
+        connect(run,&QProcess::readyRead,this,&Widget::show_out);
+        run->start("./output1");
     }
     //system("g++ -o output1 outputany.cc");
     //system("./output1");
