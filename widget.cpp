@@ -294,6 +294,7 @@ void Widget::run_file()
         connect(a,&QProcess::readyRead,this,&Widget::show_);
         a->start("python",arguments);
         qDebug()<<a->readAll().data();
+        terminal->append(a->readAllStandardError());
         terminal->setText(a->readAllStandardOutput());
     }
     else if(language =="c")
@@ -325,10 +326,12 @@ void Widget::run_file()
 }
 void Widget::show_ ()
 {
+    terminal->append(a->readAllStandardError());
     terminal->setText(a->readAll().data());
 }
 
 void Widget::show_out(){
+    terminal->append(run->readAllStandardError());
     terminal->setText(run->readAll().data());
 }
 
